@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games Hub - Snake • Dash • Jump • Racer • Slots</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: white;
+            overflow: hidden;
+            flex-direction: column;
+        }
+        #menu {
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+            width: 100%;
+            max-width: 600px;
+        }
+        #menu h1 {
+            font-size: 3rem;
+            color: #a5d8ff;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 25px rgba(165, 216, 255, 0.7);
+            animation: pulse 4s infinite alternate;
+        }
+        @keyframes pulse {
+            from { opacity: 0.9; text-shadow: 0 0 20px rgba(165, 216, 255, 0.7); }
+            to { opacity: 1; text-shadow: 0 0 35px rgba(165, 216, 255, 1); }
+        }
+        #playerSection {
+            margin-bottom: 20px;
+        }
+        #playerInput {
+            padding: 10px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 1px solid #64b5f6;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            width: 80%;
+            max-width: 300px;
+        }
+        #savePlayer {
+            margin-left: 10px;
+            padding: 10px 20px;
+            background: #64b5f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #savePlayer:hover {
+            background: #42a5f5;
+        }
+        #menu button, .controls button {
+            margin: 8px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.9);
+            color: #0d47a1;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        #menu button:hover, .controls button:hover {
+            background: white;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(13,71,161,0.6);
+        }
+        .soundBtn {
+            padding: 10px !important;
+            font-size: 1.5rem !important;
+            border-radius: 50% !important;
+            width: 50px;
+            height: 50px;
+        }
+        .soundBtn:hover {
+            transform: scale(1.15) !important;
+        }
+        #soundToggle {
+            margin-top: 20px;
+        }
+        #gameArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            width: 100%;
+            max-width: 600px;
+        }
+        .gameSection {
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            display: none;
+            text-align: center;
+            position: relative;
+            background: rgba(13, 27, 42, 0.7);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(165, 216, 255, 0.3);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            width: 100%;
+        }
+        canvas {
+            border: 2px solid #64b5f6;
+            border-radius: 15px;
+            background: rgba(0,0,0,0.5);
+            box-shadow: 0 0 35px rgba(100, 181, 246, 0.5);
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+        .scoreRow {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 15px 0;
+            color: #bbdefb;
+            text-shadow: 0 0 12px rgba(187,222,251,0.8);
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .instructions {
+            font-size: 1rem;
+            color: #bbdefb;
+            opacity: 0.9;
+            margin-top: 10px;
+            font-style: italic;
+            line-height: 1.4;
+            padding: 0 10px;
+        }
+        .gameOver {
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out, transform 0.3s;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: rgba(13, 27, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-radius: 25px;
+            border: 2px solid #64b5f6;
+            box-shadow: 0 0 60px rgba(100,181,246,0.6);
+            font-size: 1.5rem;
+            text-align: center;
+            display: none;
+            z-index: 100;
+            width: 90%;
+            max-width: 400px;
+        }
+        .gameOver.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .gameOver h2 {
+            color: #bbdefb;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(187,222,251,0.9);
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @media (max-width: 600px) {
+            #menu h1 {
+                font-size: 2.5rem;
+            }
+            #menu button, .controls button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            canvas {
+                max-width: 100%;
+                height: auto;
+            }
+            .scoreRow {
+                font-size: 1.2rem;
+            }
+            .instructions {
+                font-size: 0.9rem;
+            }
+            .gameOver {
+                padding: 15px 20px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="menu">
+        <h1>🎮 Games Hub 🎮</h1>
+        <div id="playerSection">
+            <input id="playerInput" type="text" placeholder="Enter Player Name" value="KEVIN THE">
+            <button id="savePlayer" onclick="savePlayerName()">Save</button>
+        </div>
+        <button onclick="selectGame('snake')">🐍 Snake</button>
+        <button onclick="selectGame('dash')">🏃 Dash Runner</button>
+        <button onclick="selectGame('jumper')">🦘 Jump & Run</button>
+        <button onclick="selectGame('racer')">🏎️ Road Racer</button>
+        <button onclick="selectGame('slots')">🎰 Match Slots</button>
+        <div id="soundToggle">
+            <button class="soundBtn" id="soundBtn" onclick="toggleSound()">🔊</button>
+        </div>
+    </div>
+
+    <div id="gameArea">
+        <!-- Snake Game -->
+        <div id="snakeGame" class="gameSection">
+            <canvas id="snakeCanvas" width="400" height="400"></canvas>
+            <div class="scoreRow">Score: <span id="snakeScore">0</span>  High: <span id="snakeHigh">0</span></div>
+            <div class="instructions">Arrow keys to move • Eat blue food!</div>
+            <div class="controls">
+                <button class="pauseBtn" id="pauseSnake" onclick="toggleSnakePause()">⏸️ Pause</button>
+                <button class="restartBtn" onclick="restartSnake()">🔄 Restart</button>
+                <button class="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="menuBtn" onclick="backToMenu()">🏠 Menu</button>
+            </div>
+            <div id="snakeGameOver" class="gameOver">
+                <h2>💥 GAME OVER</h2>
+                <div>Final Score: <span id="snakeFinalScore">0</span></div>
+                <button class="playAgainBtn" onclick="restartSnake()">Play Again</button>
+                <button class="menuBtn" onclick="backToMenu()">Menu</button>
+            </div>
+        </div>
+
+        <!-- Dash Runner -->
+        <div id="dashGame" class="gameSection">
+            <canvas id="dashCanvas" width="400" height="400"></canvas>
+            <div class="scoreRow">Score: <span id="dashScore">0</span>  High: <span id="dashHigh">0</span></div>
+            <div class="instructions">UP / SPACEBAR → Jump over obstacles</div>
+            <div class="controls">
+                <button class="pauseBtn" id="pauseDash" onclick="toggleDashPause()">⏸️ Pause</button>
+                <button class="restartBtn" onclick="restartDash()">🔄 Restart</button>
+                <button class="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="menuBtn" onclick="backToMenu()">🏠 Menu</button>
+            </div>
+            <div id="dashGameOver" class="gameOver">
+                <h2>💥 GAME OVER</h2>
+                <div>Final Score: <span id="dashFinalScore">0</span></div>
+                <button class="playAgainBtn" onclick="restartDash()">Play Again</button>
+                <button class="menuBtn" onclick="backToMenu()">Menu</button>
+            </div>
+        </div>
+
+        <!-- Jump & Run -->
+        <div id="jumperGame" class="gameSection">
+            <canvas id="jumperCanvas" width="400" height="400"></canvas>
+            <div class="scoreRow">Score: <span id="jumperScore">0</span>  High: <span id="jumperHigh">0</span></div>
+            <div class="instructions">LEFT/RIGHT → Move • UP/SPACE → Jump</div>
+            <div class="controls">
+                <button class="pauseBtn" id="pauseJumper" onclick="toggleJumperPause()">⏸️ Pause</button>
+                <button class="restartBtn" onclick="restartJumper()">🔄 Restart</button>
+                <button class="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="menuBtn" onclick="backToMenu()">🏠 Menu</button>
+            </div>
+            <div id="jumperGameOver" class="gameOver">
+                <h2>💥 GAME OVER</h2>
+                <div>Final Score: <span id="jumperFinalScore">0</span></div>
+                <button class="playAgainBtn" onclick="restartJumper()">Play Again</button>
+                <button class="menuBtn" onclick="backToMenu()">Menu</button>
+            </div>
+        </div>
+
+        <!-- Road Racer -->
+        <div id="racerGame" class="gameSection">
+            <canvas id="racerCanvas" width="400" height="400"></canvas>
+            <div class="scoreRow">Score: <span id="racerScore">0</span>  High: <span id="racerHigh">0</span></div>
+            <div class="instructions">LEFT/RIGHT Arrows → Change Lane & Dodge!</div>
+            <div class="controls">
+                <button class="pauseBtn" id="pauseRacer" onclick="toggleRacerPause()">⏸️ Pause</button>
+                <button class="restartBtn" onclick="restartRacer()">🔄 Restart</button>
+                <button class="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="menuBtn" onclick="backToMenu()">🏠 Menu</button>
+            </div>
+            <div id="racerGameOver" class="gameOver">
+                <h2>💥 CRASH!</h2>
+                <div>Final Score: <span id="racerFinalScore">0</span></div>
+                <button class="playAgainBtn" onclick="restartRacer()">Play Again</button>
+                <button class="menuBtn" onclick="backToMenu()">Menu</button>
+            </div>
+        </div>
+
+        <!-- Match Slots -->
+        <div id="slotsGame" class="gameSection">
+            <canvas id="slotsCanvas" width="400" height="400" onclick="slotsCanvasClick(event)"></canvas>
+            <div class="scoreRow">Score: <span id="slotsScore">0</span>  High: <span id="slotsHigh">0</span></div>
+            <div class="instructions">SPACEBAR or CLICK → SPIN to Match 3 Icons!</div>
+            <div class="controls">
+                <button class="pauseBtn" id="pauseSlots" onclick="toggleSlotsPause()">⏸️ Pause</button>
+                <button class="restartBtn" onclick="restartSlots()">🔄 Restart</button>
+                <button class="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="menuBtn" onclick="backToMenu()">🏠 Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global
+        let currentGame = '';
+        let timers = {};
+        let muted = false;
+        let audioCtx = null;
+        let bgInterval = null;
+        let playerName = localStorage.getItem('playerName') || 'KEVIN THE';
+        const gridSize = 20;
+        const tileCount = 20;
+        document.getElementById('playerInput').value = playerName;
+
+        function savePlayerName() {
+            playerName = document.getElementById('playerInput').value.trim() || 'KEVIN THE';
+            localStorage.setItem('playerName', playerName);
+            alert(`Player name saved: ${playerName}`);
+        }
+
+        // Audio Functions
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.2) {
+            if (muted || !audioCtx) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            osc.type = type;
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playEat() {
+            playTone(660, 0.08);
+            setTimeout(() => playTone(880, 0.15), 60);
+        }
+
+        function playJump() {
+            playTone(220, 0.05, 'square');
+            setTimeout(() => playTone(440, 0.08), 50);
+            setTimeout(() => playTone(660, 0.12), 100);
+        }
+
+        function playCrash() {
+            playTone(180, 0.4, 'sawtooth', 0.25);
+        }
+
+        function playChime() {
+            playTone(523, 0.1);
+            setTimeout(() => playTone(659, 0.1), 80);
+            setTimeout(() => playTone(784, 0.15), 160);
+            setTimeout(() => playTone(1047, 0.2), 240);
+        }
+
+        function playSpin() {
+            playTone(200, 0.3, 'square', 0.15);
+        }
+
+        function startMusic() {
+            if (bgInterval) clearInterval(bgInterval);
+            let arpIndex = 0;
+            const notes = [261, 329, 392, 523, 659, 784, 1047];
+            bgInterval = setInterval(() => {
+                playTone(notes[arpIndex % notes.length], 0.12, 'triangle', 0.06);
+                arpIndex++;
+            }, 280);
+        }
+
+        function toggleSound() {
+            muted = !muted;
+            document.querySelectorAll('.soundBtn').forEach(btn => {
+                btn.textContent = muted ? '🔇' : '🔊';
+            });
+            if (muted) {
+                if (bgInterval) clearInterval(bgInterval);
+            } else {
+                startMusic();
+            }
+        }
+
+        // Game show/hide with transitions
+        function showSection(section) {
+            section.style.display = 'block';
+            requestAnimationFrame(() => section.style.opacity = '1');
+        }
+
+        function hideSection(section) {
+            section.style.opacity = '0';
+            setTimeout(() => section.style.display = 'none', 400);
+        }
+
+        function selectGame(game) {
+            const gameArea = document.getElementById('gameArea');
+            const menu = document.getElementById('menu');
+            hideSection(menu);
+            gameArea.style.display = 'flex';
+
+            document.querySelectorAll('.gameSection').forEach(el => hideSection(el));
+
+            const newSection = document.getElementById(game + 'Game');
+            showSection(newSection);
+
+            currentGame = game;
+
+            if (timers[game]) clearInterval(timers[game]);
+            const interval = game === 'snake' ? 130 : 30;
+            timers[game] = setInterval(() => window[`draw${game.charAt(0).toUpperCase() + game.slice(1)}`](), interval);
+
+            window[`init${game.charAt(0).toUpperCase() + game.slice(1)}`]();
+        }
+
+        function backToMenu() {
+            Object.values(timers).forEach(id => clearInterval(id));
+            timers = {};
+            const gameArea = document.getElementById('gameArea');
+            hideSection(gameArea);
+            showSection(document.getElementById('menu'));
+            currentGame = '';
+        }
+
+        function showGameOver(id) {
+            const overEl = document.getElementById(id);
+            overEl.style.display = 'block';
+            requestAnimationFrame(() => overEl.classList.add('show'));
+        }
+
+        function hideGameOver(id) {
+            const overEl = document.getElementById(id);
+            overEl.classList.remove('show');
+            setTimeout(() => overEl.style.display = 'none', 400);
+        }
+
+        // ─── SNAKE ───
+        let snake = [{x: 10, y: 10}];
+        let dx = 0, dy = 0;
+        let foodX, foodY;
+        let snakeScore = 0;
+        let snakeHighScore = 0;
+        let snakePlaying = true;
+        let snakePaused = false;
+
+        function randomFood() {
+            do {
+                foodX = Math.floor(Math.random() * tileCount);
+                foodY = Math.floor(Math.random() * tileCount);
+            } while (snake.some(s => s.x === foodX && s.y === foodY));
+        }
+
+        function initSnake() {
+            snake = [{x: 10, y: 10}];
+            dx = dy = 0;
+            snakeScore = 0;
+            snakePaused = false;
+            snakePlaying = true;
+            document.getElementById('snakeScore').textContent = '0';
+            snakeHighScore = parseInt(localStorage.getItem(playerName + '_snakeHigh') || '0');
+            document.getElementById('snakeHigh').textContent = snakeHighScore;
+            document.getElementById('pauseSnake').textContent = '⏸️ Pause';
+            hideGameOver('snakeGameOver');
+            randomFood();
+        }
+
+        function drawSnake() {
+            if (!snakePlaying || snakePaused) return;
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(13,27,42,0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            snake.unshift(head);
+
+            if (head.x === foodX && head.y === foodY) {
+                snakeScore++;
+                document.getElementById('snakeScore').textContent = snakeScore;
+                playEat();
+                randomFood();
+            } else {
+                snake.pop();
+            }
+
+            snake.forEach((seg, i) => {
+                ctx.fillStyle = i === 0 ? '#64b5f6' : '#bbdefb';
+                ctx.shadowColor = '#64b5f6';
+                ctx.shadowBlur = i === 0 ? 15 : 8;
+                ctx.fillRect(seg.x * gridSize + 1, seg.y * gridSize + 1, gridSize - 2, gridSize - 2);
+            });
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#a5d8ff';
+            ctx.shadowColor = '#a5d8ff';
+            ctx.shadowBlur = 20;
+            ctx.fillRect(foodX * gridSize + 3, foodY * gridSize + 3, gridSize - 6, gridSize - 6);
+            ctx.shadowBlur = 0;
+
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount ||
+                snake.slice(1).some(s => s.x === head.x && s.y === head.y)) {
+                playCrash();
+                snakeGameOver();
+            }
+        }
+
+        function snakeGameOver() {
+            snakePlaying = false;
+            if (snakeScore > snakeHighScore) {
+                snakeHighScore = snakeScore;
+                localStorage.setItem(playerName + '_snakeHigh', snakeHighScore);
+                document.getElementById('snakeHigh').textContent = snakeHighScore;
+            }
+            document.getElementById('snakeFinalScore').textContent = snakeScore;
+            showGameOver('snakeGameOver');
+        }
+
+        function restartSnake() {
+            hideGameOver('snakeGameOver');
+            initSnake();
+        }
+
+        function toggleSnakePause() {
+            snakePaused = !snakePaused;
+            document.getElementById('pauseSnake').textContent = snakePaused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        // ─── DASH ───
+        let dashPlayerX = 50;
+        let dashPlayerY = 300;
+        let dashPlayerVY = 0;
+        let dashGravity = 0.8;
+        let dashJumpPower = -15;
+        let dashGroundY = 340;
+        let dashObstacles = [];
+        let dashScore = 0;
+        let dashHighScore = 0;
+        let dashSpeed = 5;
+        let dashFrame = 0;
+        let dashPlaying = true;
+        let dashPaused = false;
+        const dashPlayerHeight = 40;
+        const dashPlayerWidth = 30;
+
+        function initDash() {
+            dashPlayerX = 50;
+            dashPlayerY = dashGroundY - dashPlayerHeight;
+            dashPlayerVY = 0;
+            dashObstacles = [];
+            dashScore = 0;
+            dashFrame = 0;
+            dashPaused = false;
+            dashPlaying = true;
+            document.getElementById('dashScore').textContent = '0';
+            dashHighScore = parseInt(localStorage.getItem(playerName + '_dashHigh') || '0');
+            document.getElementById('dashHigh').textContent = dashHighScore;
+            document.getElementById('pauseDash').textContent = '⏸️ Pause';
+            hideGameOver('dashGameOver');
+        }
+
+        function drawDash() {
+            if (!dashPlaying || dashPaused) return;
+            const canvas = document.getElementById('dashCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            dashFrame++;
+            dashScore += 1;
+            document.getElementById('dashScore').textContent = Math.floor(dashScore / 10);
+
+            // Player
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 12;
+            ctx.fillRect(dashPlayerX, dashPlayerY, dashPlayerWidth, dashPlayerHeight);
+            ctx.shadowBlur = 0;
+
+            // Ground
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.fillRect(0, dashGroundY, canvas.width, 60);
+
+            // Obstacles
+            dashObstacles.forEach(ob => ob.x -= dashSpeed);
+            dashObstacles.forEach(ob => {
+                ctx.fillStyle = '#64b5f6';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#64b5f6';
+                ctx.fillRect(ob.x, ob.y, ob.width, ob.height);
+            });
+            ctx.shadowBlur = 0;
+            dashObstacles = dashObstacles.filter(ob => ob.x > -40);
+
+            if (dashFrame % 85 === 0 || Math.random() < 0.018) {
+                const height = 30 + Math.random() * 30;
+                dashObstacles.push({x: canvas.width + 20, y: dashGroundY - height, width: 28, height: height});
+            }
+
+            // Physics
+            dashPlayerVY += dashGravity;
+            dashPlayerY += dashPlayerVY;
+            if (dashPlayerY + dashPlayerHeight > dashGroundY) {
+                dashPlayerY = dashGroundY - dashPlayerHeight;
+                dashPlayerVY = 0;
+            }
+
+            // Collision
+            for (let ob of dashObstacles) {
+                if (dashPlayerX < ob.x + ob.width &&
+                    dashPlayerX + dashPlayerWidth > ob.x &&
+                    dashPlayerY < ob.y + ob.height &&
+                    dashPlayerY + dashPlayerHeight > ob.y) {
+                    playCrash();
+                    dashGameOver();
+                    return;
+                }
+            }
+        }
+
+        function dashGameOver() {
+            dashPlaying = false;
+            const finalScore = Math.floor(dashScore / 10);
+            if (finalScore > dashHighScore) {
+                dashHighScore = finalScore;
+                localStorage.setItem(playerName + '_dashHigh', dashHighScore);
+                document.getElementById('dashHigh').textContent = dashHighScore;
+            }
+            document.getElementById('dashFinalScore').textContent = finalScore;
+            showGameOver('dashGameOver');
+        }
+
+        function restartDash() {
+            hideGameOver('dashGameOver');
+            initDash();
+        }
+
+        function toggleDashPause() {
+            dashPaused = !dashPaused;
+            document.getElementById('pauseDash').textContent = dashPaused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        // ─── JUMPER ───
+        let jumperPlayerX = 100;
+        let jumperPlayerY = 300;
+        let jumperVX = 0;
+        let jumperVY = 0;
+        let jumperOnGround = false;
+        let jumperGravity = 0.7;
+        let jumperJump = -16;
+        let jumperFriction = 0.88;
+        let jumperSpeed = 3.5;
+        let jumperPlatforms = [];
+        let jumperScore = 0;
+        let jumperHighScore = 0;
+        let jumperScroll = 0;
+        let jumperPlaying = true;
+        let jumperPaused = false;
+        const jumperGroundY = 380;
+        const jumperPlayerW = 30;
+        const jumperPlayerH = 40;
+
+        function initJumper() {
+            jumperPlayerX = 100;
+            jumperPlayerY = 300;
+            jumperVX = 0;
+            jumperVY = 0;
+            jumperOnGround = false;
+            jumperScroll = 0;
+            jumperScore = 0;
+            jumperPlatforms = [
+                {x: 0, y: jumperGroundY - 20, w: 500, h: 20},
+                {x: 220, y: 320, w: 100, h: 20},
+                {x: 380, y: 280, w: 90, h: 20}
+            ];
+            jumperPaused = false;
+            jumperPlaying = true;
+            document.getElementById('jumperScore').textContent = '0';
+            jumperHighScore = parseInt(localStorage.getItem(playerName + '_jumperHigh') || '0');
+            document.getElementById('jumperHigh').textContent = jumperHighScore;
+            document.getElementById('pauseJumper').textContent = '⏸️ Pause';
+            hideGameOver('jumperGameOver');
+        }
+
+        function drawJumper() {
+            if (!jumperPlaying || jumperPaused) return;
+            const canvas = document.getElementById('jumperCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            jumperScroll += jumperSpeed;
+            document.getElementById('jumperScore').textContent = Math.floor(jumperScroll / 40);
+
+            jumperPlatforms.forEach(p => p.x -= jumperSpeed);
+            jumperPlatforms = jumperPlatforms.filter(p => p.x + p.w > 0);
+
+            if (jumperPlatforms.length === 0 || jumperPlatforms[jumperPlatforms.length - 1].x + jumperPlatforms[jumperPlatforms.length - 1].w < 380) {
+                const lastY = jumperPlatforms[jumperPlatforms.length - 1]?.y ?? 300;
+                const newY = Math.max(220, Math.min(350, lastY + (Math.random() - 0.5) * 90));
+                const newW = 70 + Math.random() * 60;
+                jumperPlatforms.push({x: canvas.width + 20, y: newY, w: newW, h: 20});
+            }
+
+            jumperVX *= jumperFriction;
+            jumperPlayerX += jumperVX;
+            if (jumperPlayerX < 20) jumperPlayerX = 20;
+            if (jumperPlayerX > canvas.width - 30 - 20) jumperPlayerX = canvas.width - 30 - 20;
+
+            jumperVY += jumperGravity;
+            jumperPlayerY += jumperVY;
+            jumperOnGround = false;
+
+            for (let p of jumperPlatforms) {
+                if (jumperPlayerX + jumperPlayerW > p.x && jumperPlayerX < p.x + p.w &&
+                    jumperPlayerY + jumperPlayerH > p.y && jumperPlayerY < p.y + p.h && jumperVY >= 0) {
+                    jumperPlayerY = p.y - jumperPlayerH;
+                    jumperVY = 0;
+                    jumperOnGround = true;
+                    break;
+                }
+            }
+
+            if (jumperPlayerY > jumperGroundY) {
+                playCrash();
+                jumperGameOver();
+                return;
+            }
+
+            // Sky gradient
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#1565c0');
+            grad.addColorStop(0.5, '#1976d2');
+            grad.addColorStop(1, '#e3f2fd');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Platforms
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.shadowColor = 'rgba(255,255,255,0.3)';
+            ctx.shadowBlur = 10;
+            jumperPlatforms.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+            ctx.shadowBlur = 0;
+
+            // Player
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#64b5f6';
+            ctx.shadowBlur = 15;
+            ctx.fillRect(jumperPlayerX, jumperPlayerY, jumperPlayerW, jumperPlayerH);
+            ctx.shadowBlur = 0;
+        }
+
+        function jumperGameOver() {
+            jumperPlaying = false;
+            const finalScore = Math.floor(jumperScroll / 40);
+            if (finalScore > jumperHighScore) {
+                jumperHighScore = finalScore;
+                localStorage.setItem(playerName + '_jumperHigh', jumperHighScore);
+                document.getElementById('jumperHigh').textContent = jumperHighScore;
+            }
+            document.getElementById('jumperFinalScore').textContent = finalScore;
+            showGameOver('jumperGameOver');
+        }
+
+        function restartJumper() {
+            hideGameOver('jumperGameOver');
+            initJumper();
+        }
+
+        function toggleJumperPause() {
+            jumperPaused = !jumperPaused;
+            document.getElementById('pauseJumper').textContent = jumperPaused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        // ─── RACER ───
+        let racerLane = 1;
+        let racerLanes = [80, 200, 320];
+        let racerEnemies = [];
+        let racerScore = 0;
+        let racerHighScore = 0;
+        let racerSpeed = 4;
+        let racerPlaying = true;
+        let racerPaused = false;
+        const racerPlayerW = 50;
+        const racerPlayerH = 70;
+
+        function initRacer() {
+            racerLane = 1;
+            racerEnemies = [];
+            racerScore = 0;
+            racerPaused = false;
+            racerPlaying = true;
+            document.getElementById('racerScore').textContent = '0';
+            racerHighScore = parseInt(localStorage.getItem(playerName + '_racerHigh') || '0');
+            document.getElementById('racerHigh').textContent = racerHighScore;
+            document.getElementById('pauseRacer').textContent = '⏸️ Pause';
+            hideGameOver('racerGameOver');
+        }
+
+        function drawRacer() {
+            if (!racerPlaying || racerPaused) return;
+            const canvas = document.getElementById('racerCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Road bg
+            ctx.fillStyle = 'rgba(20, 35, 55, 0.9)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Moving lane lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = 6;
+            for (let lane = 1; lane < 3; lane++) {
+                const lineX = racerLanes[0] + (racerLanes[1] - racerLanes[0]) * lane;
+                for (let y = 0; y < canvas.height; y += 35) {
+                    ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.2 * Math.sin(y / 20 - Date.now() / 200)) + ')';
+                    ctx.fillRect(lineX - 3, y + (Date.now() / 20 % 35), 6, 20);
+                }
+            }
+
+            // Player car
+            const playerX = racerLanes[racerLane];
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#64b5f6';
+            ctx.shadowBlur = 20;
+            ctx.fillRect(playerX - racerPlayerW / 2, canvas.height - racerPlayerH - 30, racerPlayerW, racerPlayerH);
+            ctx.shadowBlur = 0;
+
+            // Enemies
+            racerEnemies.forEach(enemy => {
+                enemy.y += racerSpeed;
+                const enemyX = racerLanes[enemy.lane];
+                ctx.fillStyle = '#bbdefb';
+                ctx.shadowColor = '#64b5f6';
+                ctx.shadowBlur = 12;
+                ctx.fillRect(enemyX - racerPlayerW / 2, enemy.y, racerPlayerW, racerPlayerH);
+                ctx.shadowBlur = 0;
+
+                // Collision
+                if (Math.abs(playerX - enemyX) < 35 && Math.abs((canvas.height - racerPlayerH - 30) - enemy.y) < 55) {
+                    playCrash();
+                    racerGameOver();
+                    return;
+                }
+            });
+            racerEnemies = racerEnemies.filter(e => e.y < canvas.height + racerPlayerH);
+
+            // Spawn enemies
+            if (Math.random() < 0.025) {
+                racerEnemies.push({lane: Math.floor(Math.random() * 3), y: -racerPlayerH});
+            }
+
+            racerScore += 1;
+            document.getElementById('racerScore').textContent = Math.floor(racerScore / 25);
+        }
+
+        function racerGameOver() {
+            racerPlaying = false;
+            const finalScore = Math.floor(racerScore / 25);
+            if (finalScore > racerHighScore) {
+                racerHighScore = finalScore;
+                localStorage.setItem(playerName + '_racerHigh', racerHighScore);
+                document.getElementById('racerHigh').textContent = racerHighScore;
+            }
+            document.getElementById('racerFinalScore').textContent = finalScore;
+            showGameOver('racerGameOver');
+        }
+
+        function restartRacer() {
+            hideGameOver('racerGameOver');
+            initRacer();
+        }
+
+        function toggleRacerPause() {
+            racerPaused = !racerPaused;
+            document.getElementById('pauseRacer').textContent = racerPaused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        // ─── SLOTS ───
+        let slotsReels = [0, 0, 0];
+        let slotsVel = [0, 0, 0];
+        let slotsIcons = ['🚗', '🐍', '🦘', '🎮', '💎', '🔥'];
+        let slotsScore = 0;
+        let slotsHighScore = 0;
+        let slotsSpinning = false;
+        let slotsPaused = false;
+
+        function initSlots() {
+            slotsReels = [0, 0, 0];
+            slotsVel = [0, 0, 0];
+            slotsScore = 0;
+            slotsSpinning = false;
+            slotsPaused = false;
+            document.getElementById('slotsScore').textContent = '0';
+            slotsHighScore = parseInt(localStorage.getItem(playerName + '_slotsHigh') || '0');
+            document.getElementById('slotsHigh').textContent = slotsHighScore;
+            document.getElementById('pauseSlots').textContent = '⏸️ Pause';
+        }
+
+        function spinSlots() {
+            if (slotsSpinning) return;
+            playSpin();
+            slotsSpinning = true;
+            for (let i = 0; i < 3; i++) {
+                slotsVel[i] = 1.5 + Math.random() * 2.5;
+            }
+        }
+
+        function slotsCanvasClick(e) {
+            if (currentGame !== 'slots') return;
+            const canvas = document.getElementById('slotsCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (x > 145 * (canvas.width / 400) && x < 255 * (canvas.width / 400) && y > 315 * (canvas.height / 400) && y < 370 * (canvas.height / 400)) {
+                spinSlots();
+            }
+        }
+
+        function drawSlots() {
+            const canvas = document.getElementById('slotsCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // BG
+            ctx.fillStyle = 'rgba(13,27,42,0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Reels
+            const reelSize = 120 * (canvas.width / 400);
+            const startX = 20 * (canvas.width / 400);
+            const reelSpacing = 125 * (canvas.width / 400);
+            for (let i = 0; i < 3; i++) {
+                const x = startX + i * reelSpacing;
+                // Reel frame
+                ctx.fillStyle = 'rgba(255,255,255,0.12)';
+                ctx.fillRect(x - 58 * (canvas.width / 400), 140 * (canvas.height / 400), 116 * (canvas.width / 400), 170 * (canvas.height / 400));
+                ctx.strokeStyle = '#64b5f6';
+                ctx.lineWidth = 4 * (canvas.width / 400);
+                ctx.strokeRect(x - 58 * (canvas.width / 400), 140 * (canvas.height / 400), 116 * (canvas.width / 400), 170 * (canvas.height / 400));
+
+                // Icon
+                const iconIdx = Math.floor(slotsReels[i]) % 6;
+                ctx.font = '90px Arial';
+                ctx.font = `${90 * (canvas.width / 400)}px Arial`;
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = '#a5d8ff';
+                ctx.shadowBlur = 25 * (canvas.width / 400);
+                ctx.fillText(slotsIcons[iconIdx], x, 220 * (canvas.height / 400));
+                ctx.shadowBlur = 0;
+            }
+
+            // Spin button
+            ctx.fillStyle = slotsSpinning ? 'rgba(100,181,246,0.8)' : 'rgba(255,255,255,0.25)';
+            ctx.fillRect(145 * (canvas.width / 400), 315 * (canvas.height / 400), 110 * (canvas.width / 400), 55 * (canvas.height / 400));
+            ctx.strokeStyle = '#64b5f6';
+            ctx.lineWidth = 3 * (canvas.width / 400);
+            ctx.strokeRect(145 * (canvas.width / 400), 315 * (canvas.height / 400), 110 * (canvas.width / 400), 55 * (canvas.height / 400));
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${28 * (canvas.width / 400)}px Arial`;
+            ctx.fillText(slotsSpinning ? 'SPINNING...' : 'SPIN!', 200 * (canvas.width / 400), 348 * (canvas.height / 400));
+
+            // Spin update
+            if (slotsSpinning && !slotsPaused) {
+                let allStopped = true;
+                for (let i = 0; i < 3; i++) {
+                    if (slotsVel[i] > 0.08) {
+                        slotsReels[i] += slotsVel[i];
+                        slotsVel[i] *= 0.965;
+                        allStopped = false;
+                    } else {
+                        slotsVel[i] = 0;
+                    }
+                }
+                if (allStopped) {
+                    slotsSpinning = false;
+                    const matchIcon = Math.floor(slotsReels[0]) % 6;
+                    if (matchIcon === Math.floor(slotsReels[1]) % 6 && matchIcon === Math.floor(slotsReels[2]) % 6) {
+                        slotsScore += 100;
+                        playChime();
+                        document.getElementById('slotsScore').textContent = slotsScore;
+                        if (slotsScore > slotsHighScore) {
+                            slotsHighScore = slotsScore;
+                            localStorage.setItem(playerName + '_slotsHigh', slotsHighScore);
+                            document.getElementById('slotsHigh').textContent = slotsHighScore;
+                        }
+                    }
+                }
+            }
+        }
+
+        function restartSlots() {
+            initSlots();
+        }
+
+        function toggleSlotsPause() {
+            slotsPaused = !slotsPaused;
+            document.getElementById('pauseSlots').textContent = slotsPaused ? '▶️ Resume' : '⏸️ Pause';
+        }
+
+        // ─── KEYBOARD ───
+        document.addEventListener('keydown', (e) => {
+            if (!currentGame) return;
+
+            switch (currentGame) {
+                case 'snake':
+                    if (snakePaused || !snakePlaying) return;
+                    switch (e.key) {
+                        case 'ArrowLeft': if (dx !== 1) { dx = -1; dy = 0; } break;
+                        case 'ArrowRight': if (dx !== -1) { dx = 1; dy = 0; } break;
+                        case 'ArrowUp': if (dy !== 1) { dx = 0; dy = -1; } break;
+                        case 'ArrowDown': if (dy !== -1) { dx = 0; dy = 1; } break;
+                    }
+                    break;
+                case 'dash':
+                    if (dashPaused || !dashPlaying) return;
+                    if (e.key === 'ArrowUp' || e.key === ' ') {
+                        e.preventDefault();
+                        if (dashPlayerY + dashPlayerHeight >= dashGroundY) {
+                            dashPlayerVY = dashJumpPower;
+                            playJump();
+                        }
+                    }
+                    break;
+                case 'jumper':
+                    if (jumperPaused || !jumperPlaying) return;
+                    if (e.key === ' ') e.preventDefault();
+                    switch (e.key) {
+                        case 'ArrowLeft': jumperVX = -jumperSpeed * 1.5; break;
+                        case 'ArrowRight': jumperVX = jumperSpeed * 1.5; break;
+                        case 'ArrowUp':
+                        case ' ': if (jumperOnGround) { jumperVY = jumperJump; playJump(); jumperOnGround = false; } break;
+                    }
+                    break;
+                case 'racer':
+                    if (racerPaused || !racerPlaying) return;
+                    if (e.key === 'ArrowLeft' && racerLane > 0) racerLane--;
+                    if (e.key === 'ArrowRight' && racerLane < 2) racerLane++;
+                    break;
+                case 'slots':
+                    if (e.key === ' ' && !slotsPaused) {
+                        e.preventDefault();
+                        spinSlots();
+                    }
+                    break;
+            }
+        });
+
+        // Init high scores display on load
+        window.addEventListener('load', () => {
+            if (!muted) startMusic();
+            toggleSound(); // Set initial button state
+            toggleSound(); // Toggle to unmute if needed
+            document.querySelectorAll('.soundBtn').forEach(btn => btn.textContent = muted ? '🔇' : '🔊');
+        });
+    </script>
+</body>
+</html>
