@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # vue-project
 
 This template should help get you started developing with Vue 3 in Vite.
@@ -42,3 +43,7 @@ npm run build
 ```sh
 npm run lint
 ```
+=======
+# Game-development
+General Knowledge Questions
+>>>>>>> 95bf8d3a8c60fd2ee37b9f9cf94109e5508f706f
